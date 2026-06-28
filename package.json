@@ -7,7 +7,7 @@
     "backend": "./backend/scripts/run.sh"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.2.3"
   },
   "dependencies": {
     "@pusher/chatkit-client": "^1.14.1"
