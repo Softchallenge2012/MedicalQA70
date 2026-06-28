@@ -1,7 +1,8 @@
-# ChatKit Starter
+# Medical Question-Answering App with 70% Accuracy
 
-Minimal Vite + React UI paired with a FastAPI backend that forwards chat
-requests to OpenAI through the ChatKit server library.
+<div align="center">
+  <img src="https://github.com/Softchallenge2012/MedicalQA70/blob/main/medical_report_UI_v1.png"></img>
+</div>
 
 ## Quick start
 
