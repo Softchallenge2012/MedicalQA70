@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  color-scheme: light;
+}
+
+:root[data-color-scheme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  color-scheme: dark;
+}
+
+
+
+.chatkit-container {
+  display: flex;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+/* Left column */
+.chatkit-rooms {
+  width: 200px;
+  background-color: #f5f5f5;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+.chatkit-rooms h2 {
+  margin-top: 0;
+}
+
+.chatkit-rooms button {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  background-color: white;
+  border: 1px solid #ccc;
+  cursor: pointer;
+  text-align: left;
+}
+
+.chatkit-rooms button.active {
+  background-color: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+
+/* Right column */
+.chatkit-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chatkit-header {
+  background-color: #007bff;
+  color: white;
+  padding: 15px;
+}
+
+.chatkit-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  background-color: #fafafa;
+}
+
+.message {
+  margin-bottom: 10px;
+}
+
+.chatkit-input {
+  padding: 10px 15px;
+  border-top: 1px solid #ddd;
+}
+
+.chatkit-input input {
+  width: 100%;
+  padding: 10px;
+  font-size: 14px;
+}
+.chat-layout {
+  display: flex;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.left-column {
+  flex: 1;
+  padding: 20px;
+  margin-right: 20px;
+  background-color: #f4f4f4;
+  border-radius: 8px;
+}
+
+.right-column {
+  flex: 2;
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.room-links {
+  list-style-type: none;
+  padding: 0;
+}
+
+.room-links li {
+  margin-bottom: 10px;
+}
+
+.room-links button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  width: 100%;
+  font-size: 16px;
+}
+
+.room-links button:hover {
+  background-color: #0056b3;
+}
+
+.message-list {
+  margin-top: 20px;
+}
+
+.message-item {
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+}
+
+h2 {
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .chat-layout {
+    flex-direction: column;
+  }
+
+  .left-column,
+  .right-column {
+    margin-right: 0;
+    margin-bottom: 20px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme]) {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}

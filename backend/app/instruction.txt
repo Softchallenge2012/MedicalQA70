@@ -1,0 +1,27 @@
+1. extraction
+
+for https://github.com/Softchallenge2012/medQA_related_work/blob/main/Research_on_Medical_Question_Answering_System_Based_on_Knowledge_Graph.pdf, extract background with 200 words, significance with 200-word bullet-point summary, solution with 200-word bullet-point summary, limitation with 200-word bullet-point summary, challenges with 200-word bullet-point summary, add the citation in the format "[list of authors, year]"
+
+1. https://github.com/Softchallenge2012/medQA_related_work/blob/main/2110363.2110372.pdf
+2. https://github.com/Softchallenge2012/medQA_related_work/blob/main/2983323.2983819.pdf
+3. https://github.com/Softchallenge2012/medQA_related_work/blob/main/AMIA2006_0469.pdf
+4. https://github.com/Softchallenge2012/medQA_related_work/blob/main/Research_on_Medical_Question_Answering_System_Based_on_Knowledge_Graph.pdf
+5. https://github.com/Softchallenge2012/medQA_related_work/blob/main/manuscriptR1.pdf
+6. https://github.com/Softchallenge2012/medQA_related_work/blob/main/s41591-024-03423-7.pdf
+
+2. summary: 
+200-word summary
+bullet-point summary
+technology-focused summary
+Input: background/solutions/significance/limitations
+
+3. Specific aims:
+Based on the provided context, define two significant aims.
+Input: challenges
+
+1. https://github.com/Softchallenge2012/medQA_related_work/blob/main/2110363.2110372.pdf
+2. https://github.com/Softchallenge2012/medQA_related_work/blob/main/2983323.2983819.pdf
+3. https://github.com/Softchallenge2012/medQA_related_work/blob/main/AMIA2006_0469.pdf
+4. https://github.com/Softchallenge2012/medQA_related_work/blob/main/Research_on_Medical_Question_Answering_System_Based_on_Knowledge_Graph.pdf
+5. https://github.com/Softchallenge2012/medQA_related_work/blob/main/manuscriptR1.pdf
+6. https://github.com/Softchallenge2012/medQA_related_work/blob/main/s41591-024-03423-7.pdf

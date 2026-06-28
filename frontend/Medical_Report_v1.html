@@ -1,0 +1,747 @@
+<render>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f2ff;
+      --bg-2: #f0fbff;
+      --card: #ffffff;
+      --text: #1f1b2e;
+      --muted: #6c6a7a;
+      --primary: #6d5dfc;
+      --secondary: #ff7ad9;
+      --accent: #2fd9c4;
+      --shadow: 0 10px 30px rgb(32 24 80 / 0.12);
+      --shadow-soft: 0 6px 16px rgb(32 24 80 / 0.08);
+      --radius: 18px;
+      --map-font-size: 8px;
+    }
+
+    .legend-btn {
+      border: 1px solid rgb(109 93 252 / 0.2);
+      background: #ffffff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: var(--map-font-size);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .legend-btn:hover {
+      color: var(--text);
+      border-color: rgb(109 93 252 / 0.35);
+    }
+
+    .legend-btn.active {
+      color: #fff;
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: 0 6px 14px rgb(109 93 252 / 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      font-size: 14px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .page {
+      width: calc(100% - 16px);
+      height: calc(100% - 16px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 8px;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+    }
+
+    .dashboard {
+      width: min(920px, 100%);
+      height: calc(100% - 16px);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgb(108 93 252 / 0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      padding: 16px 18px 12px;
+      background: linear-gradient(120deg, rgb(109 93 252 / 0.14), rgb(255 122 217 / 0.12));
+      border-bottom: 1px solid rgb(109 93 252 / 0.14);
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 10px 12px;
+      background: #fbfaff;
+      border-bottom: 1px solid rgb(109 93 252 / 0.1);
+      user-select: none;
+    }
+
+    .tab {
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 12px;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      background: #ffffff;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .tab:hover {
+      transform: translateY(-1px);
+      color: var(--text);
+      border-color: rgb(109 93 252 / 0.2);
+    }
+
+    .tab.active {
+      color: #fff;
+      border-color: transparent;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tab[data-tab="maps"].active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: 0 8px 18px rgb(109 93 252 / 0.3);
+    }
+
+    .tab[data-tab="articles"].active {
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      box-shadow: 0 8px 18px rgb(99 102 241 / 0.3);
+    }
+
+    .tab[data-tab="videos"].active {
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
+      box-shadow: 0 8px 18px rgb(236 72 153 / 0.3);
+    }
+
+    .tab[data-tab="books"].active {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      box-shadow: 0 8px 18px rgb(14 165 233 / 0.3);
+    }
+
+    .tab-content {
+      padding: 8px 12px 12px;
+      min-height: 0;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfaff 100%);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid rgb(109 93 252 / 0.12);
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .list-item:hover {
+      transform: translateY(-1px);
+      border-color: rgb(109 93 252 / 0.25);
+    }
+
+    .list-meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .books-list .list-item {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 6px;
+    }
+
+    .book-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .books-list .book-title {
+      background: linear-gradient(to right, rgba(14, 165, 233, 0.12), transparent);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border-left: 4px solid #0ea5e9;
+      width: 100%;
+    }
+
+    .books-list .book-title a {
+      color: #0284c7;
+      text-decoration: none;
+    }
+
+    .books-list .book-title a:hover {
+      text-decoration: underline;
+    }
+
+    .books-list .item-icon {
+      color: #0ea5e9;
+    }
+
+    .book-description {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .item-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-right: 6px;
+      color: var(--primary);
+      flex: 0 0 auto;
+    }
+
+    .item-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      fill: currentColor;
+    }
+
+    .articles-list .list-item {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 6px;
+    }
+
+    .article-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .articles-list .article-title {
+      background: linear-gradient(to right, rgba(99, 102, 241, 0.12), transparent);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border-left: 4px solid #6366f1;
+      width: 100%;
+    }
+
+    .articles-list .article-title a {
+      color: #4f46e5;
+      text-decoration: none;
+    }
+
+    .articles-list .article-title a:hover {
+      text-decoration: underline;
+    }
+
+    .articles-list .item-icon {
+      color: #6366f1;
+    }
+
+    .article-meta {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      padding-left: 12px;
+      word-break: break-word;
+    }
+
+    .images-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+    }
+
+    .images-list img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 14px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .images-list img:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 10px 20px rgb(32 24 80 / 0.18);
+    }
+
+    .videos-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .video-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid rgb(109 93 252 / 0.12);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .video-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .videos-list .video-title {
+      background: linear-gradient(to right, rgba(236, 72, 153, 0.12), transparent);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border-left: 4px solid #ec4899;
+      width: 100%;
+    }
+
+    .videos-list .video-title a {
+      color: #db2777;
+      text-decoration: none;
+    }
+
+    .videos-list .video-title a:hover {
+      text-decoration: underline;
+    }
+
+    .videos-list .item-icon {
+      color: #ec4899;
+    }
+
+    .videos-list video {
+      width: 100%;
+      max-height: 320px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgb(109 93 252 / 0.12);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+    }
+
+    .map-card {
+      padding: 4px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid rgb(109 93 252 / 0.12);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #us-map {
+      width: 100%;
+      flex: 1;
+      height: auto;
+      min-height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    #us-map text {
+      font-size: calc(var(--map-font-size) - 2px) !important;
+    }
+
+    .map-note {
+      margin: 12px 0 0;
+      font-size: var(--map-font-size);
+      color: var(--muted);
+    }
+
+    .map-legend {
+      margin: 12px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--map-font-size);
+      color: var(--muted);
+    }
+
+    .legend-bar {
+      flex: 0 0 auto;
+      width: 110px;
+      height: 30px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #d7efff, #87CEEB, #5ab7e6);
+      border: 1px solid rgb(109 93 252 / 0.12);
+    }
+
+    .map-legend-corner {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      border: 1px solid rgb(109 93 252 / 0.12);
+      box-shadow: var(--shadow-soft);
+      font-size: var(--map-font-size);
+      color: var(--muted);
+    }
+
+    .map-side-bar {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 5px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 14px;
+      border: 1px solid rgb(109 93 252 / 0.12);
+      box-shadow: var(--shadow-soft);
+      font-size: var(--map-font-size);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .side-bar-track {
+      width: 6px;
+      height: 70px;
+      border-radius: 999px;
+      border: 1px solid rgb(109 93 252 / 0.12);
+    }
+
+    .metric-death .side-bar-track {
+      background: linear-gradient(180deg, #ff7a90, #ffb4c2, #ffe2e8);
+    }
+
+    .metric-population .side-bar-track {
+      background: linear-gradient(180deg, #5ab7e6, #87CEEB, #d7efff);
+    }
+  </style>
+
+  <div class="page">
+    <div class="dashboard" role="region" aria-label="Interactive Dashboard with Tabs">
+      <div class="header">
+        <h2 class="header-title">🩺 Medical Report Hub <span class="pill">Updated</span></h2>
+        <p class="header-subtitle">Organized, knowledgable, and easy to read.</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <div class="tab active" role="tab" aria-selected="true" tabindex="0" data-tab="maps" id="tab-maps">Statistics
+        </div>
+        <div class="tab" role="tab" aria-selected="false" tabindex="-1" data-tab="articles" id="tab-articles">Articles
+        </div>
+        <div class="tab" role="tab" aria-selected="false" tabindex="-1" data-tab="videos" id="tab-videos">Videos</div>
+        <div class="tab" role="tab" aria-selected="false" tabindex="-1" data-tab="books" id="tab-books">Books</div>
+      </div>
+
+      <div class="tab-content" id="tab-content" role="tabpanel" aria-labelledby="tab-maps"></div>
+    </div>
+  </div>
+  <script src="https://www.gstatic.com/charts/loader.js"></script>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll(".tab");
+      const tabContent = document.getElementById("tab-content");
+      let chartsReady = false;
+      // SYNC_START_ARTICLES
+      const articles = [{"title": "Acute Closed-Angle Glaucoma\u2014An Ophthalmological Emergency", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8841641/", "description": "A comprehensive clinical review detailing the mechanisms of pupillary block, diagnostic flowchart, and the critical importance of rapid intraocular pressure reduction to prevent permanent blindness."}, {"title": "Acute angle closure glaucoma: an evaluation of a protocol for acute treatment", "url": "https://pubmed.ncbi.nlm.nih.gov/10696311/", "description": "This study evaluates emergency treatment protocols for AACG, demonstrating that rapid medical management leads to favorable visual outcomes and effective pressure control."}, {"title": "Controversies, consensuses, and guidelines for acute primary angle closure attack (APACA)", "url": "https://pubmed.ncbi.nlm.nih.gov/40615047/", "description": "International consensus guidelines from the Asia-Pacific Glaucoma Society on the diagnosis and management of acute glaucoma attacks, providing evidence-based treatment standards."}];
+      // SYNC_END_ARTICLES
+      // SYNC_START_VIDEOS
+      const videos = [{"title": "Acute Angle Closure Glaucoma Clinical Presentation", "url": "https://geekymedics.com/acute-angle-closure-glaucoma/", "description": "A medical educational video and guide covering the 'red flag' symptoms, examination findings (like the mid-dilated non-reactive pupil), and immediate management steps."}, {"title": "Glaucoma Symptoms: 7 Warning Signs to Watch", "url": "https://denvereyesurgeons.com/blog/glaucoma-symptoms-7-warning-signs-to-watch/", "description": "An educational resource explaining why halos around lights and nausea are critical indicators of an acute glaucoma attack compared to chronic forms."}, {"title": "The Silent Thief of Sight: Understanding Glaucoma", "url": "https://www.aao.org/eye-health/diseases/what-is-glaucoma", "description": "An official American Academy of Ophthalmology resource explaining the difference between the 'silent' chronic glaucoma and the 'noisy' emergency of acute angle closure."}];
+      // SYNC_END_VIDEOS
+      // SYNC_START_BOOKS
+      const books = [{"title": "Shields Textbook of Glaucoma (7th Edition)", "url": "https://emedicine.medscape.com/article/1206956-overview", "description": "The definitive clinical textbook for glaucoma, providing in-depth pathophysiology, epidemiological data, and advanced surgical management strategies for angle-closure."}, {"title": "2022-2023 Basic and Clinical Science Course, Book 10: Glaucoma", "url": "https://www.aao.org/bcsc", "description": "Published by the American Academy of Ophthalmology, this book is the standard educational text for ophthalmology residents, covering clinical evaluation and laser therapies."}, {"title": "StatPearls: Acute Angle-Closure Glaucoma", "url": "https://www.ncbi.nlm.nih.gov/books/NBK430857/", "description": "A peer-reviewed clinical reference book providing updated guidelines on the differential diagnosis of acute severe headache and eye pain for emergency clinicians."}];
+      // SYNC_END_BOOKS
+
+
+      const stateCodes = [
+        "US-AL", "US-AK", "US-AZ", "US-AR", "US-CA", "US-CO", "US-CT", "US-DE", "US-FL", "US-GA",
+        "US-HI", "US-ID", "US-IL", "US-IN", "US-IA", "US-KS", "US-KY", "US-LA", "US-ME", "US-MD",
+        "US-MA", "US-MI", "US-MN", "US-MS", "US-MO", "US-MT", "US-NE", "US-NV", "US-NH", "US-NJ",
+        "US-NM", "US-NY", "US-NC", "US-ND", "US-OH", "US-OK", "US-OR", "US-PA", "US-RI", "US-SC",
+        "US-SD", "US-TN", "US-TX", "US-UT", "US-VT", "US-VA", "US-WA", "US-WV", "US-WI", "US-WY"
+      ];
+      const stateNames = [
+        "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
+        "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
+        "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
+        "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
+        "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+      ];
+
+
+      const deathRates = [
+        6.2, 8.9, 7.5, 5.8, 9.1, 6.7, 2.0, 7.2, 8.3, 5.6,
+        6.9, 4.7, 7.8, 5.1, 6.3, 8.6, 5.9, 7.4, 4.8, 6.6,
+        5.2, 7.9, 6.1, 8.2, 6.8, 5.0, 7.6, 5.7, 8.8, 6.0,
+        7.1, 4.6, 8.0, 5.3, 6.5, 8.7, 5.4, 7.3, 4.5, 8.4,
+        6.4, 9.0, 7.0, 5.5, 8.1, 6.9, 8.5, 5.8, 7.7, 4.9
+      ];
+
+      const populationRates = [
+        11.2, 12.9, 10.5, 13.8, 9.1, 11.7, 14.9, 10.2, 12.3, 13.6,
+        11.9, 14.7, 10.8, 13.1, 11.3, 12.6, 13.9, 10.4, 14.8, 11.6,
+        12.2, 10.9, 11.1, 12.8, 11.8, 13.0, 10.6, 12.7, 9.8, 11.0,
+        12.1, 14.6, 10.0, 13.3, 11.5, 12.7, 13.4, 10.3, 14.5, 7.9,
+        11.4, 12.0, 10.7, 13.5, 9.6, 11.9, 12.5, 10.8, 13.2, 8.9
+      ];
+      let currentMetric = "death";
+      const palettes = {
+        death: ["#ffe2e8", "#ffb4c2", "#ff7a90"],
+        population: ["#d7efff", "#87CEEB", "#5ab7e6"],
+      };
+
+      function buildMapData() {
+        const data = new google.visualization.DataTable();
+        data.addColumn("string", "State");
+        data.addColumn("number", "Value");
+        data.addColumn({ type: "string", role: "tooltip", p: { html: true } });
+        stateCodes.forEach((state, index) => {
+          const value = currentMetric === "death" ? deathRates[index] : populationRates[index];
+          data.addRow([
+            state,
+            value,
+            `<div style="padding:6px 8px; font-size:var(--map-font-size);">
+              <strong style="font-size:inherit;">${stateNames[index]}</strong><br/>
+              ${currentMetric === "death"
+              ? `Death Rate: ${deathRates[index]}`
+              : `Population: ${populationRates[index]}`}
+            </div>`
+          ]);
+        });
+        return data;
+      }
+
+      function drawUsMap() {
+        if (!chartsReady) {
+          return;
+        }
+        const mapEl = document.getElementById("us-map");
+        if (!mapEl) {
+          return;
+        }
+        const data = buildMapData();
+        const options = {
+          region: "US",
+          resolution: "provinces",
+          legend: "none",
+          backgroundColor: "transparent",
+          colorAxis: { colors: palettes[currentMetric] },
+          datalessRegionColor: "#eef3ff",
+          tooltip: { isHtml: true },
+        };
+        const chart = new google.visualization.GeoChart(mapEl);
+        chart.draw(data, options);
+      }
+
+      google.charts.load("current", { packages: ["geochart"] });
+      google.charts.setOnLoadCallback(() => {
+        chartsReady = true;
+        drawUsMap();
+      });
+      wireLegendButtons();
+      const contentMap = {
+
+        maps: () => `
+          <div class="map-card metric-death" data-metric="death">
+            <div id="us-map" aria-label="United States map with custom state colors"></div>
+            <div class="map-legend-corner" aria-label="Map legend">
+              <button class="legend-btn active" type="button" data-metric="death" aria-pressed="true">Death rate</button>
+              <button class="legend-btn" type="button" data-metric="population" aria-pressed="false">population rate</button>
+            </div>
+            <div class="map-side-bar" aria-label="Low to high scale">
+              <span>High</span>
+              <div class="side-bar-track" role="img" aria-label="Vertical color scale"></div>
+              <span>Low</span>
+            </div>
+          </div>
+        `,
+        articles: () => `
+          <div class="list articles-list">
+            ${articles.length === 0 ? '<p style="padding: 20px;">No articles found yet.</p>' :
+            articles.map(article => `
+              <li class="list-item" tabindex="0" role="button">
+                <span class="article-title"><span class="item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg></span>
+                <a href="${article.url}" target="_blank">${article.title}</a></span>
+                <span class="article-meta">${article.description}</span>
+              </li>
+            `).join("")}
+          </div>
+        `,
+        videos: () => `
+          <div class="videos-list">
+            ${videos.length === 0 ? '<p style="padding: 20px;">No videos found yet.</p>' :
+            videos.map(video => `
+              <div class="video-card">
+                <div class="video-title"><span class="item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h12a2 2 0 0 1 2 2v2l4-2v8l-4-2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg></span>
+                <a href="${video.url}" target="_blank">${video.title}</a></div>
+                <div class="book-description">${video.description}</div>
+              </div>
+            `).join("")}
+          </div>
+        `,
+        books: () => `
+          <ul class="list books-list">
+            ${books.length === 0 ? '<p style="padding: 20px;">No books found yet.</p>' :
+            books.map(book => `
+              <li class="list-item">
+                <span class="book-title"><span class="item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h10a3 3 0 0 1 3 3v13a1 1 0 0 1-1.5.86L14 18.5l-2.5 1.36a1 1 0 0 1-1 0L8 18.5l-2.5 1.36A1 1 0 0 1 4 19V6a3 3 0 0 1 3-3z"/></svg></span>
+                <a href="${book.url}" target="_blank">${book.title}</a></span>
+                <span class="book-description">${book.description}</span>
+              </li>
+            `).join("")}
+          </ul>
+        `,
+      };
+
+      function switchTab(newTab) {
+        tabs.forEach((tab) => {
+          if (tab.dataset.tab === newTab) {
+            tab.classList.add("active");
+            tab.setAttribute("aria-selected", "true");
+            tab.setAttribute("tabindex", "0");
+            tabContent.setAttribute("aria-labelledby", tab.id);
+          } else {
+            tab.classList.remove("active");
+            tab.setAttribute("aria-selected", "false");
+            tab.setAttribute("tabindex", "-1");
+          }
+        });
+        tabContent.innerHTML = contentMap[newTab]();
+        if (newTab === "maps") {
+          wireLegendButtons();
+          drawUsMap();
+        }
+      }
+
+      function wireLegendButtons() {
+        const buttons = tabContent.querySelectorAll(".legend-btn");
+        const mapCard = tabContent.querySelector(".map-card");
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentMetric = btn.dataset.metric;
+            buttons.forEach((b) => {
+              const isActive = b.dataset.metric === currentMetric;
+              b.classList.toggle("active", isActive);
+              b.setAttribute("aria-pressed", String(isActive));
+            });
+            if (mapCard) {
+              mapCard.classList.toggle("metric-death", currentMetric === "death");
+              mapCard.classList.toggle("metric-population", currentMetric === "population");
+              mapCard.setAttribute("data-metric", currentMetric);
+            }
+            drawUsMap();
+          });
+        });
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          switchTab(tab.dataset.tab);
+        });
+        tab.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            let idx = Array.from(tabs).indexOf(e.target);
+            if (e.key === "ArrowRight") {
+              idx = (idx + 1) % tabs.length;
+            } else {
+              idx = (idx - 1 + tabs.length) % tabs.length;
+            }
+            tabs[idx].focus();
+            switchTab(tabs[idx].dataset.tab);
+          }
+        });
+      });
+
+      window.addEventListener("resize", () => {
+        const activeTab = document.querySelector(".tab.active");
+        if (activeTab && activeTab.dataset.tab === "maps") {
+          drawUsMap();
+        }
+      });
+
+      // Global link handler to ensure all URLs open in a new window
+      document.addEventListener('click', function (e) {
+        const link = e.target.closest('a');
+        if (link && link.getAttribute('href') && !link.getAttribute('href').startsWith('#')) {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        }
+      }, true);
+      // Initialize with the Statistics tab
+      switchTab("maps");
+    })();
+  </script>
+  </body>
+
+  </html>

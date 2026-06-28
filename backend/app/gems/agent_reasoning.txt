@@ -1,0 +1,23 @@
+
+1. Agent SDK Reasoning through run stream
+result_stream = Runner.run_streamed(agent, "Your complex problem here...")
+
+for event in result_stream.stream_events():
+    # Intercept reasoning-specific text delta events
+    if event.type == "response.reasoning_summary.text.delta":
+        print(event.data.delta, end="", flush=True)
+        
+    elif event.type == "response.text.delta":
+        # This is the actual final answer text
+        print(event.data.delta, end="", flush=True)
+
+2. Agent SDK Reasoning through run sync
+from agents import Runner
+
+result = Runner.run_sync(agent, "Your complex problem here...")
+
+# Inspect the complete conversation history generated during the turn
+for item in result.to_input_list():
+    # Look for items explicitly representing the model's reasoning
+    if getattr(item, "type", None) == "reasoning":
+        print("Found Reasoning:", item.summary)
